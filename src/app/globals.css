@@ -1,0 +1,195 @@
+@import "tailwindcss";
+/* Active theme: one line to restyle the whole site. */
+@import "../themes/ink.css";
+
+@theme {
+  --font-sans: var(--font-sans-face), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display-face, var(--font-sans-face)), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    background: var(--color-bg);
+    color: var(--color-fg);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: 5rem;
+  }
+  body {
+    font-family: var(--font-sans);
+  }
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent-ink);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+}
+
+/* Big headings. Shape is controlled by the theme's --display-* variables. */
+@utility display {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-stretch: calc(var(--display-stretch) * 1%);
+  font-variation-settings: "wdth" var(--display-stretch);
+  line-height: var(--display-leading);
+  letter-spacing: var(--display-tracking);
+  text-transform: var(--display-case);
+  text-wrap: balance;
+}
+
+@utility eyebrow {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: var(--eyebrow-case);
+  color: var(--color-muted);
+}
+
+@utility vertical {
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+}
+
+@utility fade-edges {
+  mask-image: radial-gradient(ellipse 70% 75% at 50% 45%, #000 55%, transparent 100%);
+}
+
+@utility fade-bottom {
+  mask-image: linear-gradient(to bottom, #000 70%, transparent 100%);
+}
+
+@utility grain {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.07;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@utility animate-marquee {
+  animation: marquee 40s linear infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* Above-the-fold entrance that needs no JavaScript (keeps LCP fast: transform only, never opacity 0). */
+@keyframes rise {
+  from {
+    transform: translateY(28px);
+  }
+}
+
+@utility animate-rise {
+  animation: rise 0.9s var(--ease-brand) both;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* Mobile menu (<dialog> in Header): lock page scroll while open; fade in where @starting-style is supported. */
+html:has(.menu-dialog[open]) {
+  overflow: hidden;
+}
+
+.menu-dialog {
+  transition: opacity 0.25s var(--ease-brand), translate 0.25s var(--ease-brand);
+  @starting-style {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+/* ScopeBand: settle from a slight zoom while entering the viewport (only where scroll-driven animations exist). */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .scope-zoom {
+      animation: scope-zoom linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 50%;
+    }
+    @keyframes scope-zoom {
+      from {
+        scale: 1.12;
+      }
+      to {
+        scale: 1;
+      }
+    }
+  }
+}
+
+/* GiantTypePass: photograph inside the letters only where background-clip: text works (else plain ink). */
+.giant-type {
+  color: var(--color-fg);
+}
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .giant-type {
+    background-image: var(--giant-img);
+    background-size: cover;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+/* SpotlightPanel: light + dot grid around the pointer (rests at 72% 28%). */
+.spotlight {
+  --sx: 72%;
+  --sy: 28%;
+}
+.spotlight__light {
+  background:
+    radial-gradient(600px circle at var(--sx) var(--sy), color-mix(in srgb, var(--color-accent) 18%, transparent), transparent 60%),
+    radial-gradient(circle, color-mix(in srgb, var(--color-fg) 22%, transparent) 1px, transparent 1.5px) 0 0 / 22px 22px;
+  mask-image: radial-gradient(420px circle at var(--sx) var(--sy), #000, transparent 70%);
+  transition: background-position 0.3s;
+}
+
+/* PricingPlans: monthly/yearly switch with radios + :has(), no JS. */
+.pricing .price-y {
+  display: none;
+}
+.pricing:has(input[value="yearly"]:checked) .price-y {
+  display: inline;
+}
+.pricing:has(input[value="yearly"]:checked) .price-m {
+  display: none;
+}
+
+/* Header menu panel (native popover): fade/slide in where @starting-style is supported. */
+.menu-panel {
+  transition: opacity 0.25s var(--ease-brand), translate 0.25s var(--ease-brand), display 0.25s allow-discrete, overlay 0.25s allow-discrete;
+  opacity: 0;
+  translate: 0 -6px;
+}
+.menu-panel:popover-open {
+  opacity: 1;
+  translate: 0 0;
+  @starting-style {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-panel {
+    transition: none;
+  }
+}
